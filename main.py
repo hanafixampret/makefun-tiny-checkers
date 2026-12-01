@@ -138,7 +138,7 @@ while True:
  g=post("/game",{})
  if g["status"]=="done":break
  while g["status"]=="your_move":
-  B=po(g["position"]);s=0 if g["colour"]=="b" else 1
+  B=po(g["position"]);s=0 if g["colour"]=="black" else 1
   m=ch(B,s);print(m,N[0],file=sys.stderr)
   if m not in g["legal_moves"]:m=g["legal_moves"][0]
   g=post("/move",{"game":g["game"],"move":m})
