@@ -1,14 +1,12 @@
 import json,os,sys,urllib.request as u
 E=os.environ.get("MAKEFUN_ENV_URL") or sys.exit("no env")
-F="abcdefgh"
-M=(1<<64)-1;FA=sum(1<<8*r for r in range(0,8,2));FH=FA<<15&M;FB=FA<<9;FG=FA<<6
-AB=FA|FB;GH=FG|FH
+A=Exception
+M=(1<<64)-1;FA=sum(1<<8*r for r in range(0,8,2));FH=FA<<15
 RK=[sum(1<<r*8+f for f in range(r%2,8,2))for r in range(8)]
-CE=(1<<27)|(1<<28)|(1<<35)|(1<<36)
-AD=[0,3,6,10,15,21,28,36]
-NB=12000;TT={};N=[0]
-class A(Exception):pass
-def nm(p):return F[p%8]+str(p//8+1)
+CE=0x1818000000
+AD=[0,0,2,4,7,11,16,0]
+NB=18000;TT={};N=[0];K=[0]*32
+def nm(p):return chr(p%8+97)+str(p//8+1)
 def po(p):
  q=p.split()[0];B=[0,0,0,0]
  for i,h in enumerate(q):
@@ -17,7 +15,7 @@ def po(p):
  return tuple(B)
 def jp(B,s,q,k,pa,cp):
  a,b,c,d=B if s==0 else(B[2],B[3],B[0],B[1])
- r,f=q//8,q%8;o=[]
+ e=c|d;o=e|a|b;r,f=q//8,q%8;v=[]
  ds=[1]if not k else[1,-1]
  if s:ds=[-x for x in ds]
  for dr in ds:
@@ -25,7 +23,7 @@ def jp(B,s,q,k,pa,cp):
    r2,f2=r+2*dr,f+2*df
    if 0<=r2<8 and 0<=f2<8:
     m1=1<<((r+dr)*8+f+df);j2=r2*8+f2;m2=1<<j2
-    if(c|d)&m1 and not(a|b|c|d)&m2:
+    if e&m1 and not o&m2:
      x,y,z,w=a,b,c&~m1,d&~m1
      if k:y=y&~(1<<q)|m2;cr=0
      else:
@@ -33,12 +31,12 @@ def jp(B,s,q,k,pa,cp):
       if cr:y|=m2
       else:x|=m2
      G=(x,y,z,w)if s==0 else(z,w,x,y)
-     if cr:o.append((pa+(j2,),cp|m1))
+     if cr:v.append((pa+(j2,),cp|m1))
      else:
       t=jp(G,s,j2,k,pa+(j2,),cp|m1)
-      o+=t if t else[(pa+(j2,),cp|m1)]
- return o
-def gn(B,s):
+      v+=t if t else[(pa+(j2,),cp|m1)]
+ return v
+def gn(B,s,c=0):
  a,b,d,e=B if s==0 else(B[2],B[3],B[0],B[1])
  o=a|b|d|e;cp=[]
  x=a|b
@@ -46,6 +44,7 @@ def gn(B,s):
   l=x&-x;q=l.bit_length()-1;x^=l
   cp+=jp(B,s,q,bool(b>>q&1),(q,),0)
  if cp:return sorted(cp,key=lambda m:-m[1].bit_count())
+ if c:return[]
  mv=[]
  ds=[(7,FA),(9,FH)]if s==0 else[(-9,FA),(-7,FH)]
  for sh,sm in ds:
@@ -68,20 +67,20 @@ def mk(B,s,m):
  return(a,b,d,e)if s==0 else(d,e,a,b)
 def ev(B,s):
  a,b,d,e=B
- v=(a.bit_count()-d.bit_count())*100+(b.bit_count()-e.bit_count())*175
+ m=(a.bit_count()-d.bit_count())*100+(b.bit_count()-e.bit_count())*130
+ v=m*(120-(a|b|d|e).bit_count())//96
  for r in range(8):v+=(a&RK[r]).bit_count()*AD[r]-(d&RK[r]).bit_count()*AD[7-r]
  v+=((b&CE).bit_count()-(e&CE).bit_count())*6+((a&RK[0]).bit_count()-(d&RK[7]).bit_count())*5
  return v if s==0 else -v
 def qs(B,s,al,be,pl):
  N[0]+=1
  if N[0]>NB:raise A
- mv=gn(B,s)
- if not mv:return-9999+pl
+ mv=gn(B,s,1)
+ if not mv:return-9999+pl if not(B[2*s]|B[2*s+1])else ev(B,s)
  v=ev(B,s)
  if v>=be:return v
  if v>al:al=v
  for m in mv:
-  if not m[1]:break
   v=-qs(mk(B,s,m),1-s,-be,-al,pl+1)
   if v>=be:return v
   if v>al:al=v
@@ -100,11 +99,16 @@ def sr(B,s,d,al,be,pl):
  if d<=0:return qs(B,s,al,be,pl)
  bv=-10**9;bm=mv[0];fl=2
  if t and t[3] in mv:mv=[t[3]]+[x for x in mv if x!=t[3]]
+ w=K[pl]
+ if w in mv and mv[0]!=w:mv.remove(w);mv.insert(1,w)
  for m in mv:
   v=-sr(mk(B,s,m),1-s,d-1,-be,-al,pl+1)
   if v>bv:bv=v;bm=m
   if v>al:al=v
-  if al>=be:fl=1;break
+  if al>=be:
+   fl=1
+   if not m[1]:K[pl]=m
+   break
  if len(TT)>200000:TT.clear()
  TT[k]=(d,fl,bv,bm)
  return bv
@@ -114,6 +118,7 @@ def ch(B,s):
  N[0]=0;bt=mv[0]
  try:
   for d in range(1,30):
+   mv.remove(bt);mv.insert(0,bt)
    bv=-10**9;bb=mv[0];al=-10**9
    for m in mv:
     v=-sr(mk(B,s,m),1-s,d-1,-10**9,-al,1)
@@ -136,5 +141,3 @@ while True:
   m=ch(B,s)
   if m not in g["legal_moves"]:m=g["legal_moves"][0]
   g=post("/move",{"game":g["game"],"move":m})
- print(g['game'],g['outcome'],g['reason'],file=sys.stderr)
-print("done",g.get('wins'),g.get('draws'),g.get('losses'),file=sys.stderr)
