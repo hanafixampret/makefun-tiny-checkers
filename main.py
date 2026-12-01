@@ -97,7 +97,7 @@ def sr(B,s,d,al,be,pl):
  mv=gn(B,s)
  if not mv:return-9999+pl
  if d<=0:return qs(B,s,al,be,pl)
- bv=-10**9;bm=mv[0];fl=2
+ bv=-10**9;bm=mv[0];fl=2;a0=al
  if t and t[3] in mv:mv=[t[3]]+[x for x in mv if x!=t[3]]
  w=K[pl]
  if w in mv and mv[0]!=w:mv.remove(w);mv.insert(1,w)
@@ -110,6 +110,7 @@ def sr(B,s,d,al,be,pl):
    if not m[1]:K[pl]=m
    break
  if len(TT)>200000:TT.clear()
+ if fl==2 and bv>a0:fl=0
  TT[k]=(d,fl,bv,bm)
  return bv
 def ch(B,s):
