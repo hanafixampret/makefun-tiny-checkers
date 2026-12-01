@@ -1,7 +1,7 @@
 import json,os,sys,urllib.request as u
 E=os.environ.get("MAKEFUN_ENV_URL") or sys.exit("no env")
 A=Exception
-M=(1<<64)-1;FA=sum(1<<8*r for r in range(0,8,2));FH=FA<<15
+M=2**64-1;FA=0x1000100010001;FH=FA<<15
 RK=[sum(1<<r*8+f for f in range(r%2,8,2))for r in range(8)]
 CE=0x1818000000
 AD=[0,0,2,4,7,11,16,0]
@@ -16,7 +16,7 @@ def po(p):
 def jp(B,s,q,k,pa,cp):
  a,b,c,d=B if s==0 else(B[2],B[3],B[0],B[1])
  e=c|d;o=e|a|b;r,f=q//8,q%8;v=[]
- ds=[1]if not k else[1,-1]
+ ds=[1,-1]if k else[1]
  if s:ds=[-x for x in ds]
  for dr in ds:
   for df in(-1,1):
@@ -139,6 +139,6 @@ while True:
  if g["status"]=="done":break
  while g["status"]=="your_move":
   B=po(g["position"]);s=0 if g["colour"]=="b" else 1
-  m=ch(B,s)
+  m=ch(B,s);print(m,N[0],file=sys.stderr)
   if m not in g["legal_moves"]:m=g["legal_moves"][0]
   g=post("/move",{"game":g["game"],"move":m})
